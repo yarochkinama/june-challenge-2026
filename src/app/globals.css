@@ -54,3 +54,25 @@
     scrollbar-width: none;
   }
 }
+
+/* Finance hero grid — responsive column widths */
+.hero-finance-grid {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+  .hero-finance-grid {
+    grid-template-columns: 1.8fr 1fr 1fr;
+  }
+}
+
+/* Credit schedule tiles — 2-col on mobile, 4-col on wider */
+.sched-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+@media (min-width: 480px) {
+  .sched-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

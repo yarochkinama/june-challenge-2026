@@ -414,13 +414,13 @@ export default function FinancesSection() {
       </div>
 
       {/* ── HERO row: credit + netto online + netto all ── */}
-      <div className="grid gap-3" style={{gridTemplateColumns:'1.8fr 1fr 1fr'}}>
+      <div className="grid gap-3 hero-finance-grid">
         {/* Credit card */}
         <div style={{background:'linear-gradient(145deg,#FF3B30 0%,#C0392B 100%)',borderRadius:22,padding:'28px 24px',color:'white',position:'relative',overflow:'hidden'}}>
           <div style={{position:'absolute',inset:0,background:'linear-gradient(135deg,rgba(255,255,255,0.13) 0%,transparent 55%)',pointerEvents:'none'}}/>
           <div style={{position:'relative'}}>
             <p style={{fontSize:11,fontWeight:600,letterSpacing:'0.6px',textTransform:'uppercase',opacity:0.72,marginBottom:4}}>💳 Кредитка</p>
-            <p style={{fontSize:30,fontWeight:800,letterSpacing:'-0.8px',lineHeight:1.1,marginBottom:2}}>{rub(credit?.balance??0)}</p>
+            <p style={{fontSize:'clamp(20px,5vw,30px)',fontWeight:800,letterSpacing:'-0.8px',lineHeight:1.1,marginBottom:2}}>{rub(credit?.balance??0)}</p>
             <p style={{fontSize:13,opacity:0.68,marginBottom:12}}>{creditSub}</p>
             <div style={{background:'rgba(255,255,255,0.2)',borderRadius:100,height:6,marginBottom:5}}>
               <div style={{height:'100%',borderRadius:100,background:'rgba(255,255,255,0.85)',width:`${pct}%`,transition:'width 0.5s ease'}}/>
@@ -430,13 +430,13 @@ export default function FinancesSection() {
             </div>
 
             {/* Payment schedule */}
-            <div style={{display:'flex',gap:6,marginBottom:12}}>
+            <div className="sched-grid" style={{marginBottom:12}}>
               {schedMonths.map(m => {
                 const pct = m.amount > 0 ? Math.min(100, Math.round((m.paid / m.amount) * 100)) : 0
                 const full = pct >= 100
                 return (
                   <div key={m.label} style={{
-                    flex:1, background: m.done && !full ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.18)',
+                    background: m.done && !full ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.18)',
                     borderRadius:14, padding:'8px 10px', position:'relative',
                     border: m.done && !full ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(255,255,255,0.3)',
                   }}>
@@ -468,7 +468,7 @@ export default function FinancesSection() {
           <div style={{position:'absolute',inset:0,background:'linear-gradient(135deg,rgba(255,255,255,0.13) 0%,transparent 55%)',pointerEvents:'none'}}/>
           <div style={{position:'relative'}}>
             <p style={{fontSize:11,fontWeight:600,letterSpacing:'0.5px',textTransform:'uppercase',opacity:0.72,marginBottom:4}}>💻 Нетто онлайн</p>
-            <p style={{fontSize:30,fontWeight:800,letterSpacing:'-0.8px',lineHeight:1.1,marginBottom:2}}>{(onlineNW>=0?'+':'−')+rub(Math.abs(onlineNW))}</p>
+            <p style={{fontSize:'clamp(18px,4vw,30px)',fontWeight:800,letterSpacing:'-0.8px',lineHeight:1.1,marginBottom:2}}>{(onlineNW>=0?'+':'−')+rub(Math.abs(onlineNW))}</p>
             <p style={{fontSize:13,opacity:0.68}}>активы {rub(onlineAssets)}</p>
           </div>
         </div>
@@ -478,7 +478,7 @@ export default function FinancesSection() {
           <div style={{position:'absolute',inset:0,background:'linear-gradient(135deg,rgba(255,255,255,0.13) 0%,transparent 55%)',pointerEvents:'none'}}/>
           <div style={{position:'relative'}}>
             <p style={{fontSize:11,fontWeight:600,letterSpacing:'0.5px',textTransform:'uppercase',opacity:0.72,marginBottom:4}}>📊 Нетто всё · в ₽</p>
-            <p style={{fontSize:30,fontWeight:800,letterSpacing:'-0.8px',lineHeight:1.1,marginBottom:2}}>{(totalNW>=0?'+':'−')+rub(Math.abs(totalNW))}</p>
+            <p style={{fontSize:'clamp(18px,4vw,30px)',fontWeight:800,letterSpacing:'-0.8px',lineHeight:1.1,marginBottom:2}}>{(totalNW>=0?'+':'−')+rub(Math.abs(totalNW))}</p>
             <p style={{fontSize:13,opacity:0.68,marginBottom:0}}>
               💻 {(onlineNW>=0?'+':'−')+rub(Math.abs(onlineNW))} · 💵 +{rub(cashAssets)}
             </p>
