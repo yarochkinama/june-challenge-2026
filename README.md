@@ -93,6 +93,73 @@ npm run db:seed
 | Переменная | Описание |
 |---|---|
 | `DATABASE_URL` | PostgreSQL connection string из Railway |
+| `TELEGRAM_BOT_TOKEN` | Токен бота от @BotFather |
+| `TELEGRAM_WEBHOOK_SECRET` | Придуманная строка для проверки вебхука |
+| `ANTHROPIC_API_KEY` | Ключ Anthropic API |
+| `CRON_SECRET` | Придуманная строка, защищает еженедельную сводку от чужих запросов |
+| `BOT_CURRENCY_SYMBOL` | Символ валюты в сообщениях бота (по умолчанию ₽) |
+
+---
+
+## Telegram-бот для расходов
+
+Бот живёт в этом же проекте (Next.js API routes) и умеет:
+
+1. Присылать еженедельную сводку по тратам (по крону, каждый понедельник) и по команде `/summary`.
+2. Понимать свободные сообщения в чате: план на месяц, отдельные траты, вопросы вида «можно потратить N на X?».
+
+### Шаг 1 — Создать бота
+
+1. Напиши [@BotFather](https://t.me/BotFather) в Telegram → `/newbot`, следуй инструкциям.
+2. Скопируй токен — это `TELEGRAM_BOT_TOKEN`.
+3. Обязательно отключи privacy mode, иначе бот не увидит сообщения в групповом чате: `/setprivacy` → выбери бота → `Disable`.
+4. Добавь бота в семейный чат с расходами.
+
+### Шаг 2 — Переменные окружения
+
+Добавь в `.env` (и в Environment Variables на Vercel):
+
+```
+TELEGRAM_BOT_TOKEN="..."
+TELEGRAM_WEBHOOK_SECRET="любая случайная строка"
+ANTHROPIC_API_KEY="sk-ant-..."
+CRON_SECRET="ещё одна случайная строка"
+```
+
+### Шаг 3 — Применить схему БД
+
+```bash
+npm run db:push
+```
+
+Это создаст таблицы `TelegramChat`, `BudgetPlan`, `BudgetCategory`, `Expense`.
+
+### Шаг 4 — Задеплоить и подключить вебхук
+
+После деплоя на Vercel вызови (один раз) `setWebhook`, подставив свои значения:
+
+```bash
+curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://<твой-домен>.vercel.app/api/telegram/webhook",
+    "secret_token": "<тот же TELEGRAM_WEBHOOK_SECRET>"
+  }'
+```
+
+Проверить, что вебхук встал: `https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/getWebhookInfo`.
+
+### Шаг 5 — Пользоваться
+
+В чате с ботом:
+
+- **План на месяц** — просто напиши его текстом, например:
+  `План на август: продукты 30000, транспорт 10000, развлечения 15000`
+- **Записать трату** — `такси 500` или `купили продуктов на 3400`
+- **Спросить, влезает ли покупка** — `можно потратить 15000 на куртку?`
+- **Сводка прямо сейчас** — `/summary`
+
+Еженедельная сводка уходит автоматически по понедельникам в 8:00 UTC (задано в `vercel.json`, поменяй `crons[0].schedule`, если нужно другое время/день — учти, что Vercel Cron работает по UTC).
 
 ---
 
@@ -150,7 +217,11 @@ habit-tracker/
 │   │       ├── data/     # GET — все данные
 │   │       ├── complete/ # POST — отметить задачу
 │   │       ├── weight/   # POST/DELETE — вес
-│   │       └── reset/    # POST — сбросить (только dev)
+│   │       ├── reset/    # POST — сбросить (только dev)
+│   │       ├── finances/ # GET/PUT — личный трекер финансов
+│   │       └── telegram/
+│   │           ├── webhook/         # POST — приём сообщений бота
+│   │           └── weekly-summary/  # GET — крон, еженедельная сводка
 │   ├── components/
 │   │   ├── UserDashboard.tsx   # Профиль пользователя
 │   │   ├── PrizeCard.tsx       # Карточка приза
@@ -164,7 +235,10 @@ habit-tracker/
 │   │   └── progress.ts         # Логика подсчёта прогресса
 │   ├── lib/
 │   │   ├── prisma.ts     # Prisma client singleton
-│   │   └── june2026.ts   # Утилиты для дат июня
+│   │   ├── june2026.ts   # Утилиты для дат июня
+│   │   ├── telegram.ts   # Минимальный клиент Telegram Bot API
+│   │   ├── anthropic.ts  # Разбор сообщений через Claude
+│   │   └── budget.ts     # Подсчёт трат/бюджета, форматирование
 │   └── types/
 │       └── index.ts      # TypeScript типы
 └── README.md

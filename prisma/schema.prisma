@@ -74,3 +74,54 @@ model WeightEntry {
 
   @@unique([userProfileId, date])
 }
+
+// ── Telegram expense-tracker bot ──────────────────────────────
+
+model TelegramChat {
+  id        String   @id // Telegram chat id (can be negative for groups), as string
+  title     String?
+  createdAt DateTime @default(now())
+
+  budgetPlans BudgetPlan[]
+  expenses    Expense[]
+}
+
+model BudgetPlan {
+  id        String   @id @default(cuid())
+  chatId    String
+  month     String // "YYYY-MM"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  chat       TelegramChat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  categories BudgetCategory[]
+
+  @@unique([chatId, month])
+}
+
+model BudgetCategory {
+  id           String @id @default(cuid())
+  budgetPlanId String
+  name         String
+  limitAmount  Float
+
+  budgetPlan BudgetPlan @relation(fields: [budgetPlanId], references: [id], onDelete: Cascade)
+
+  @@unique([budgetPlanId, name])
+}
+
+model Expense {
+  id           String   @id @default(cuid())
+  chatId       String
+  amount       Float
+  category     String
+  description  String
+  date         String // "YYYY-MM-DD"
+  telegramUser String? // display name of whoever logged it
+  rawText      String? // original message text, kept for audit/debugging
+  createdAt    DateTime @default(now())
+
+  chat TelegramChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@index([chatId, date])
+}
